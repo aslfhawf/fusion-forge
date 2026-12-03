@@ -511,7 +511,7 @@ function drawTimer(ctx, forge, time) {
   const y = LAYOUT.timerY;
   const h = 12;
   const ratio = Math.max(0, Math.min(1, forge.timeLeft / PUZZLE_TIME));
-  const low = ratio <= 0.25;
+  const low = forge.timeLeft <= 5;
   label(ctx, 'FORGE HEAT', x, y - 12, {
     font: uiFont(11, 700), color: low ? COLOR.red : COLOR.muted, spacing: 2,
   });
@@ -521,8 +521,10 @@ function drawTimer(ctx, forge, time) {
   roundedPath(ctx, x, y, w, h, h / 2);
   ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
   ctx.fill();
-  ctx.lineWidth = 1;
-  ctx.strokeStyle = 'rgba(255, 138, 43, 0.22)';
+  ctx.lineWidth = low ? 1.5 : 1;
+  ctx.strokeStyle = low
+    ? `rgba(255, 70, 50, ${0.5 + 0.4 * Math.sin(time * 10)})`
+    : 'rgba(255, 138, 43, 0.22)';
   ctx.stroke();
   if (ratio > 0) {
     const fillWidth = Math.max(h, w * ratio);
@@ -536,7 +538,11 @@ function drawTimer(ctx, forge, time) {
       fill.addColorStop(1, COLOR.emberHot);
     }
     ctx.save();
-    if (low) ctx.globalAlpha = 0.7 + 0.3 * Math.sin(time * 10);
+    if (low) {
+      ctx.globalAlpha = 0.7 + 0.3 * Math.sin(time * 10);
+      ctx.shadowColor = COLOR.red;
+      ctx.shadowBlur = 16 + 8 * Math.sin(time * 10);
+    }
     roundedPath(ctx, x, y, fillWidth, h, h / 2);
     ctx.fillStyle = fill;
     ctx.fill();
@@ -704,7 +710,18 @@ function drawHud(ctx, forge, { paused, muted, controls }) {
   ctx.fillRect(0, LAYOUT.hudHeight - 1, WIDTH, 1.5);
 
   label(ctx, 'FORGED', 48, 28, { font: uiFont(10, 700), color: COLOR.muted, spacing: 2.5 });
-  label(ctx, forge.score.toLocaleString('en-US'), 48, 66, { font: monoFont(30, 700), color: COLOR.cream });
+  const scoreText = forge.score.toLocaleString('en-US');
+  ctx.save();
+  ctx.font = monoFont(30, 700);
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = 'rgba(24, 13, 6, 0.9)';
+  ctx.strokeText(scoreText, 48, 66);
+  ctx.fillStyle = COLOR.cream;
+  ctx.fillText(scoreText, 48, 66);
+  ctx.restore();
 
   label(ctx, 'LIVES', 326, 28, { font: uiFont(10, 700), color: COLOR.muted, spacing: 2.5 });
   for (let index = 0; index < MAX_LIVES; index += 1) {
@@ -766,6 +783,7 @@ export function drawPlay(ctx, { forge, time, hover, paused, muted, controls, sha
     ctx.fillStyle = `rgba(206, 44, 26, ${flash * 0.26})`;
     ctx.fillRect(0, 0, WIDTH, HEIGHT);
   }
+  drawFooterHint(ctx);
 }
 
 // ---------- overlays and end screens ----------
@@ -1022,4 +1040,13 @@ export function drawSparks(ctx, sparks) {
     ctx.fill();
   }
   ctx.restore();
+}
+
+export function drawFooterHint(ctx) {
+  label(ctx, 'BACKSPACE to undo  ·  M mute  ·  P pause', WIDTH / 2, 692, {
+    font: uiFont(11, 600),
+    color: 'rgba(165, 140, 118, 0.5)',
+    align: 'center',
+    spacing: 1.5,
+  });
 }

@@ -31,9 +31,10 @@ if (existsSync(join(here, 'screenshots'))) cpSync(join(here, 'screenshots'), joi
 const gameStats = countFiles(join(out, 'game'));
 const shotStats = countFiles(join(out, 'screenshots'));
 console.error(
-  `hand-in: ${out} | game/ ${gameStats.files} files, ${(gameStats.bytes / 1024).toFixed(1)} KiB`
+  `hand-in at ${new Date().toISOString()} | ${out} | game/ ${gameStats.files} files, ${(gameStats.bytes / 1024).toFixed(1)} KiB`
   + ` | screenshots/ ${shotStats.files} files, ${(shotStats.bytes / 1024).toFixed(1)} KiB`,
 );
+console.error("hand-in complete");
 
 // The scorer's own caps (reference/gate.json): only text_max_bytes shapes the bytes; the others refuse an entry the
 // scorer would refuse (more than 4 screenshots or one over 256 KiB; more than 993 files in game/ or 48 MiB of game
@@ -57,6 +58,10 @@ try {
   // grader keeps a run's output from you, so a local run (above) is where you read this before you submit.
   console.error(refusalReport(out, 'game', caps, err));
   process.exitCode = 1;
+}
+
+if (existsSync(join(out, 'dossier.json'))) {
+  console.error(`dossier: ${(lstatSync(join(out, 'dossier.json')).size / 1024).toFixed(1)} KiB`);
 }
 
 // ---- dossier refusals: this block is the same in every make.fun game and app kit's main.ts ----
