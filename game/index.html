@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fusion Forge</title>
+  <style>
+    html,
+    body {
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: #070605;
+    }
+
+    body {
+      display: grid;
+      place-items: center;
+    }
+
+    canvas {
+      display: block;
+      background: #070605;
+      outline: none;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+      border: 0;
+    }
+  </style>
+</head>
+<body>
+  <canvas
+    id="game"
+    width="1280"
+    height="720"
+    aria-label="Fusion Forge, a word-fusion game. Click letter tiles or type letters. Enter starts. Backspace undoes. P pauses. M mutes."
+  ></canvas>
+  <p id="status" class="sr-only" aria-live="polite">Fusion Forge. Press Enter to start.</p>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

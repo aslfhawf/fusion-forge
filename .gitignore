@@ -1,0 +1,6 @@
+transcripts.tar.gz
+spec.md
+shot-*.png
+out/
+.playwright-cli/
+.playwright-mcp/
